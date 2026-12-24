@@ -1,6 +1,11 @@
+<p align="center"><img src="docs/images/banner.png" alt="Qwen-Image FastAPI Server for 6GB VRAM GPUs"></p>
+
 # Qwen-Image FastAPI Server for 6GB VRAM GPUs
 
 Run Qwen-Image text-to-image locally on a 6GB VRAM GPU. FastAPI server with Nunchaku INT4 and a web dashboard.
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white) ![Diffusers](https://img.shields.io/badge/Diffusers-FFD21E?style=flat&logo=huggingface&logoColor=black)
+
 
 Production-ready local text-to-image generation server powered by **Qwen-Image** with **Nunchaku INT4 SVDQ acceleration**, specifically optimized for **NVIDIA GeForce RTX 4050 6GB VRAM** to achieve **10–15 seconds generation speed** with commercial-grade mobile app REST API endpoints.
 
