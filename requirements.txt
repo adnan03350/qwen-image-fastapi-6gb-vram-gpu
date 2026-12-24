@@ -1,0 +1,28 @@
+# Qwen-Image Local GPU Generator
+# Python 3.10+ | NVIDIA CUDA required
+
+# PyTorch with CUDA 12.4 (install separately if needed)
+# pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+
+# Core ML stack
+diffusers>=0.32.0
+transformers>=4.46.0
+accelerate>=1.0.0
+safetensors>=0.4.0
+huggingface-hub>=0.26.0
+sentencepiece>=0.2.0
+protobuf>=4.0.0
+
+# Image processing
+Pillow>=10.0.0
+
+# Web server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-dotenv>=1.0.0
+
+# Fallback INT8 quantization backend (if Nunchaku unavailable)
+optimum-quanto>=0.2.4
+
+# Nunchaku INT4 (install wheel separately via setup_gpu.bat)
+# nunchaku - installed from GitHub release wheel matching torch+python version

@@ -1,0 +1,15 @@
+
+# Added before upload
+.env
+.env.*
+!.env.example
+!.env.local.example
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.db
+*.log
+*.jks
+*.keystore
+key.properties

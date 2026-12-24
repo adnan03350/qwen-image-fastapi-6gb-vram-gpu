@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qwen-Image GPU Engine | Mobile & Web API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card-bg: rgba(20, 24, 37, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --input-bg: #121624;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.35);
+      --accent: #06b6d4;
+      --accent-glow: rgba(6, 182, 212, 0.3);
+      --success: #10b981;
+      --error: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(11, 13, 20, 0.85);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .gpu-badges {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .badge-dot.warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .label-hint {
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      box-shadow: none;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+    }
+
+    /* Live Progress Bar */
+    .progress-wrapper {
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .preview-box {
+      aspect-ratio: 1;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      min-height: 380px;
+    }
+
+    .preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: calc(var(--radius) - 2px);
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem;
+    }
+
+    .preview-placeholder svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text-muted);
+      margin-bottom: 0.75rem;
+      opacity: 0.6;
+    }
+
+    .image-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    /* Tabs for Code Snippets */
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent);
+    }
+
+    pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      display: block;
+      padding: 0.85rem;
+      background: #080a10;
+      border-radius: 8px;
+      color: #a5b4fc;
+      overflow-x: auto;
+      line-height: 1.4;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .vram-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.3rem;
+    }
+
+    .vram-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.6rem;
+      max-height: 230px;
+      overflow-y: auto;
+      margin-top: 0.75rem;
+    }
+
+    .history-item {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .history-item:hover {
+      transform: scale(1.04);
+      border-color: var(--accent);
+    }
+
+    .history-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">Q</div>
+      <div class="brand-title">
+        <h1>Qwen-Image GPU Engine</h1>
+        <p>10–15s High-Speed Mobile & Commercial REST Backend</p>
+      </div>
+    </div>
+    <div class="gpu-badges">
+      <div class="badge" id="gpuBadge">
+        <span class="badge-dot" id="gpuDot"></span>
+        <span id="gpuText">Detecting RTX 4050...</span>
+      </div>
+      <div class="badge">
+        <span id="vramText">VRAM: -- / 6.0 GB</span>
+      </div>
+      <div class="nav-links">
+        <a href="/docs" target="_blank" class="nav-btn">Swagger Docs</a>
+        <a href="/redoc" target="_blank" class="nav-btn">ReDoc</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Generator Controls -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Prompt & Inference Settings</span>
+        <span class="badge" id="speedBadge" style="color: var(--accent);">Target: 10-15s</span>
+      </div>
+
+      <label for="presetSelect">
+        <span>Style Preset</span>
+        <span class="label-hint">Curated for Mobile</span>
+      </label>
+      <select id="presetSelect" onchange="applyPreset()">
+        <option value="natural">Natural / General</option>
+        <option value="photorealistic" selected>Photorealistic 8K</option>
+        <option value="anime">Anime & Manga Visual</option>
+        <option value="cinematic">Cinematic Film Still</option>
+        <option value="3d_render">3D Pixar / Disney Art</option>
+        <option value="cyberpunk">Cyberpunk Sci-Fi</option>
+        <option value="digital_art">Digital Concept Art</option>
+        <option value="logo_design">Minimalist Logo / Icon</option>
+      </select>
+
+      <label for="prompt">
+        <span>Prompt</span>
+        <span class="label-hint" id="charCount">0/2000</span>
+      </label>
+      <textarea id="prompt" placeholder="Describe the image you want to generate...">A majestic golden eagle soaring above snow-capped mountain peaks at golden hour, ultra sharp focus, highly detailed</textarea>
+
+      <label for="negative_prompt">
+        <span>Negative Prompt</span>
+      </label>
+      <textarea id="negative_prompt" rows="2" placeholder="Elements to avoid in the image...">blurry, low quality, distorted anatomy, malformed limbs, extra fingers, text watermark</textarea>
+
+      <div class="grid-2">
+        <div>
+          <label for="aspectRatio">Aspect Ratio</label>
+          <select id="aspectRatio" onchange="applyAspectRatio()">
+            <option value="1:1" selected>Square 512x512 (1:1) - Fastest</option>
+            <option value="9:16">Mobile Story 512x768 (9:16)</option>
+            <option value="16:9">Landscape 768x512 (16:9)</option>
+            <option value="4:3">Standard Photo 640x480 (4:3)</option>
+            <option value="3:4">Portrait 480x640 (3:4)</option>
+          </select>
+        </div>
+        <div>
+          <label for="steps">
+            <span>Inference Steps</span>
+            <span class="label-hint" id="stepsVal">12 steps</span>
+          </label>
+          <input type="range" id="steps" min="6" max="25" value="12" step="1" oninput="updateStepLabel()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="cfg">
+            <span>CFG Guidance</span>
+            <span class="label-hint" id="cfgVal">3.5</span>
+          </label>
+          <input type="range" id="cfg" min="1.0" max="8.0" value="3.5" step="0.1" oninput="updateCfgLabel()" />
+        </div>
+        <div>
+          <label for="seed">Seed (Optional)</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="number" id="seed" placeholder="Random" style="margin-bottom: 0;" />
+            <button class="btn btn-secondary" style="width: auto; padding: 0 0.85rem;" onclick="randomizeSeed()" title="Randomize Seed">🎲</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.25rem;">
+        <button class="btn" id="generateBtn" onclick="startGeneration()">
+          <span>Generate Image</span>
+        </button>
+      </div>
+
+      <!-- Live Progress Bar -->
+      <div class="progress-wrapper" id="progressWrapper">
+        <div class="progress-header">
+          <span id="progressMessage">Encoding prompt...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview & Integration -->
+    <section>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Generated Output</span>
+          <span id="timeElapsed" style="font-size: 0.8rem; color: var(--success);"></span>
+        </div>
+
+        <div class="preview-box" id="previewBox">
+          <div class="preview-placeholder" id="placeholderContent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <p>Generated image will appear here in ~10–15s</p>
+          </div>
+        </div>
+
+        <div class="image-actions" id="imageActions" style="display: none;">
+          <button class="btn btn-secondary" onclick="downloadCurrentImage()">Download PNG</button>
+          <button class="btn btn-secondary" onclick="copyImageUrl()">Copy Image URL</button>
+        </div>
+      </div>
+
+      <!-- Mobile Integration Code Snippets -->
+      <div class="card" style="margin-top: 1.25rem;">
+        <div class="card-header">
+          <span class="card-title">Mobile App Integration (REST)</span>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('flutter')">Flutter (Dart)</button>
+          <button class="tab-btn" onclick="switchTab('reactnative')">React Native</button>
+          <button class="tab-btn" onclick="switchTab('swift')">iOS Swift</button>
+          <button class="tab-btn" onclick="switchTab('kotlin')">Android Kotlin</button>
+          <button class="tab-btn" onclick="switchTab('curl')">cURL</button>
+        </div>
+        <pre><code id="codeSnippet">Loading snippet...</code></pre>
+      </div>
+
+      <!-- History Gallery -->
+      <div class="card" style="margin-top: 1.25rem;">
+        <div class="card-header">
+          <span class="card-title">Recent Gallery</span>
+          <button class="btn-secondary" style="border: none; padding: 0.2rem 0.5rem; cursor: pointer;" onclick="loadHistory()">Refresh</button>
+        </div>
+        <div class="history-grid" id="historyGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentImage = null;
+    let sseSource = null;
+
+    const snippets = {
+      flutter: `// Flutter (Dart) Image Generation Request
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+Future<String?> generateImage(String prompt) async {
+  final response = await http.post(
+    Uri.parse('http://YOUR_SERVER_IP:8765/api/v1/generate'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      'prompt': prompt,
+      'style_preset': 'photorealistic',
+      'num_inference_steps': 12,
+      'width': 512,
+      'height': 512,
+      'response_format': 'url'
+    }),
+  );
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+    return data['image_url']; // Direct URL to load in Image.network()
+  }
+  return null;
+}`,
+      reactnative: `// React Native (Axios / Fetch)
+import axios from 'axios';
+
+const generateImage = async (prompt) => {
+  const res = await axios.post('http://YOUR_SERVER_IP:8765/api/v1/generate', {
+    prompt,
+    style_preset: 'photorealistic',
+    num_inference_steps: 12,
+    width: 512,
+    height: 512,
+    response_format: 'url'
+  });
+  return res.data.image_url; // Load in <Image source={{ uri: res.data.image_url }} />
+};`,
+      swift: `// iOS Swift (URLSession)
+struct GenRequest: Codable {
+    let prompt: String
+    let style_preset: String
+    let num_inference_steps: Int
+    let width: Int
+    let height: Int
+    let response_format: String
+}
+
+func generateImage(prompt: String) async throws -> String {
+    let url = URL(string: "http://YOUR_SERVER_IP:8765/api/v1/generate")!
+    var req = URLRequest(url: url)
+    req.httpMethod = "POST"
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    let body = GenRequest(prompt: prompt, style_preset: "photorealistic", num_inference_steps: 12, width: 512, height: 512, response_format: "url")
+    req.httpBody = try JSONEncoder().encode(body)
+    
+    let (data, _) = try await URLSession.shared.data(for: req)
+    let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    return json?["image_url"] as? String ?? ""
+}`,
+      kotlin: `// Android Kotlin (OkHttp / Retrofit)
+val client = OkHttpClient()
+val json = JSONObject().apply {
+    put("prompt", "Cyberpunk neon city")
+    put("style_preset", "photorealistic")
+    put("num_inference_steps", 12)
+    put("width", 512)
+    put("height", 512)
+    put("response_format", "url")
+}
+val body = json.toString().toRequestBody("application/json".toMediaType())
+val request = Request.Builder()
+    .url("http://YOUR_SERVER_IP:8765/api/v1/generate")
+    .post(body)
+    .build()
+
+val response = client.newCall(request).execute()
+val resultJson = JSONObject(response.body?.string() ?: "")
+val imageUrl = resultJson.optString("image_url")`,
+      curl: `curl -X POST "http://127.0.0.1:8765/api/v1/generate" \\
+     -H "Content-Type: application/json" \\
+     -d '{
+       "prompt": "A majestic golden eagle in sunset, 8k",
+       "style_preset": "photorealistic",
+       "num_inference_steps": 12,
+       "width": 512,
+       "height": 512,
+       "response_format": "url"
+     }'`
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('codeSnippet').textContent = snippets[tab] || '';
+    }
+
+    function updateStepLabel() {
+      const v = document.getElementById('steps').value;
+      document.getElementById('stepsVal').textContent = `${v} steps (${v <= 14 ? '~10-15s' : '~20s+'})`;
+    }
+
+    function updateCfgLabel() {
+      document.getElementById('cfgVal').textContent = document.getElementById('cfg').value;
+    }
+
+    function randomizeSeed() {
+      document.getElementById('seed').value = Math.floor(Math.random() * 2147483647);
+    }
+
+    let presetsMap = {};
+    let resMap = {};
+
+    async function loadPresets() {
+      try {
+        const res = await fetch('/api/v1/presets');
+        const data = await res.json();
+        presetsMap = data.styles;
+        resMap = data.resolutions;
+      } catch (_) {}
+    }
+
+    function applyAspectRatio() {
+      // Handled in backend request
+    }
+
+    function applyPreset() {
+      const val = document.getElementById('presetSelect').value;
+      if (presetsMap[val] && presetsMap[val].negative_prompt) {
+        document.getElementById('negative_prompt').value = presetsMap[val].negative_prompt;
+      }
+    }
+
+    async function loadGpuInfo() {
+      try {
+        const res = await fetch('/api/v1/gpu');
+        const data = await res.json();
+        const gpu = data.gpu;
+        const vram = data.vram;
+
+        if (gpu.available) {
+          document.getElementById('gpuDot').className = 'badge-dot';
+          document.getElementById('gpuText').textContent = `${gpu.device_name} (Ready)`;
+          document.getElementById('vramText').textContent = `VRAM: ${vram.allocated_gb} / ${gpu.total_vram_gb} GB`;
+        } else {
+          document.getElementById('gpuDot').className = 'badge-dot warn';
+          document.getElementById('gpuText').textContent = 'CUDA Offline';
+        }
+      } catch (e) {
+        document.getElementById('gpuText').textContent = 'Connecting...';
+      }
+    }
+
+    function connectSSE() {
+      if (sseSource) sseSource.close();
+      sseSource = new EventSource('/api/v1/generate/stream');
+      sseSource.onmessage = (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.event === 'progress') {
+            document.getElementById('progressPercent').textContent = `${data.percent}%`;
+            document.getElementById('progressBarFill').style.width = `${data.percent}%`;
+            document.getElementById('progressMessage').textContent = data.message;
+          }
+        } catch (_) {}
+      };
+    }
+
+    async function startGeneration() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return alert('Please enter a prompt');
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+
+      const progressWrapper = document.getElementById('progressWrapper');
+      progressWrapper.style.display = 'block';
+      document.getElementById('progressBarFill').style.width = '0%';
+      document.getElementById('progressPercent').textContent = '0%';
+      document.getElementById('progressMessage').textContent = 'Initializing generation...';
+
+      const aspect = document.getElementById('aspectRatio').value;
+      const resConf = resMap[aspect] || { width: 512, height: 512 };
+
+      const payload = {
+        prompt: prompt,
+        negative_prompt: document.getElementById('negative_prompt').value.trim() || null,
+        style_preset: document.getElementById('presetSelect').value,
+        width: resConf.width,
+        height: resConf.height,
+        num_inference_steps: parseInt(document.getElementById('steps').value, 10),
+        true_cfg_scale: parseFloat(document.getElementById('cfg').value),
+        seed: document.getElementById('seed').value ? parseInt(document.getElementById('seed').value, 10) : null,
+        response_format: 'url'
+      };
+
+      try {
+        const startTime = Date.now();
+        const res = await fetch('/api/v1/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || 'Generation failed');
+        }
+
+        const data = await res.json();
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+
+        currentImage = data.image_url;
+        document.getElementById('previewBox').innerHTML = `<img src="${data.image_url}?t=${Date.now()}" alt="Generated result" />`;
+        document.getElementById('imageActions').style.display = 'flex';
+        document.getElementById('timeElapsed').textContent = `⚡ Finished in ${data.elapsed_seconds || elapsed}s`;
+        document.getElementById('progressBarFill').style.width = '100%';
+        document.getElementById('progressPercent').textContent = '100%';
+        document.getElementById('progressMessage').textContent = 'Generation Complete!';
+
+        loadHistory();
+        loadGpuInfo();
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+        document.getElementById('progressMessage').textContent = `Failed: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function downloadCurrentImage() {
+      if (!currentImage) return;
+      const filename = currentImage.split('/').pop();
+      window.open(`/api/download/${filename}`, '_blank');
+    }
+
+    function copyImageUrl() {
+      if (!currentImage) return;
+      navigator.clipboard.writeText(window.location.origin + currentImage);
+      alert('Image URL copied to clipboard!');
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch('/api/v1/history?limit=12');
+        const data = await res.json();
+        const grid = document.getElementById('historyGrid');
+        grid.innerHTML = '';
+        (data.images || []).forEach(img => {
+          const el = document.createElement('div');
+          el.className = 'history-item';
+          el.innerHTML = `<img src="${img.image_url}" alt="history" />`;
+          el.onclick = () => {
+            currentImage = img.image_url;
+            document.getElementById('previewBox').innerHTML = `<img src="${img.image_url}" alt="Selected history" />`;
+            document.getElementById('imageActions').style.display = 'flex';
+          };
+          grid.appendChild(el);
+        });
+      } catch (_) {}
+    }
+
+    // Init
+    document.getElementById('codeSnippet').textContent = snippets.flutter;
+    loadPresets();
+    loadGpuInfo();
+    loadHistory();
+    connectSSE();
+    setInterval(loadGpuInfo, 10000);
+  </script>
+</body>
+</html>
